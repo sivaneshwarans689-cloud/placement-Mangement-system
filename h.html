@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Placement Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 36px;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: #f5f5f5;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .nav-tabs button {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav-tabs button.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            background: white;
+        }
+
+        .nav-tabs button:hover {
+            background: white;
+        }
+
+        .content {
+            padding: 30px;
+            min-height: 500px;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="number"],
+        input[type="date"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.2);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        button {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 8px 20px rgba(245, 87, 108, 0.4);
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        table th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        table td {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        table tr:hover {
+            background: #f5f5f5;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.2);
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .stat-card .number {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .stat-card.alt1 {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .stat-card.alt2 {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .stat-card.alt3 {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .profile-card {
+            background: #f9f9f9;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .profile-card:hover {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-color: #667eea;
+        }
+
+        .profile-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .profile-card p {
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: 8px;
+            margin-top: 8px;
+        }
+
+        .badge.eligible {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge.not-eligible {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .badge.placement-done {
+            background: #cfe2ff;
+            color: #084298;
+        }
+
+        .filter-section {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+        }
+
+        input[type="checkbox"] {
+            margin-right: 8px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .action-buttons button {
+            padding: 8px 15px;
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 10px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            border-radius: 10px;
+        }
+
+        .chart-container {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Placement Management System</h1>
+            <p>Manage Student Profiles, Company Registration & Placement Statistics</p>
+        </header>
+
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="showTab('student')">👤 Student Profiles</button>
+            <button class="tab-btn" onclick="showTab('company')">🏢 Company Registration</button>
+            <button class="tab-btn" onclick="showTab('eligibility')">✅ Eligibility Filtering</button>
+            <button class="tab-btn" onclick="showTab('statistics')">📈 Placement Statistics</button>
+        </div>
+
+        <div class="content">
+            <!-- Student Profiles Tab -->
+            <div id="student" class="tab-content active">
+                <h2>Student Profiles</h2>
+                <div class="success-message" id="studentSuccess">✓ Student profile added successfully!</div>
+                
+                <h3 style="color: #667eea; margin-top: 20px; margin-bottom: 15px;">Add New Student</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Roll Number</label>
+                        <input type="text" id="rollNo" placeholder="e.g., CS2024001">
+                    </div>
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="studentName" placeholder="Enter full name">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="studentEmail" placeholder="student@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>CGPA</label>
+                        <input type="number" id="cgpa" placeholder="3.5" min="0" max="4" step="0.01">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Branch</label>
+                        <select id="branch">
+                            <option>Computer Science</option>
+                            <option>Information Technology</option>
+                            <option>Electronics</option>
+                            <option>Mechanical</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Year of Study</label>
+                        <select id="year">
+                            <option>1st Year</option>
+                            <option>2nd Year</option>
+                            <option>3rd Year</option>
+                            <option>4th Year</option>
+                        </select>
+                    </div>
+                </div>
+                <button onclick="addStudent()">➕ Add Student</button>
+
+                <h3 style="color: #667eea; margin-top: 30px; margin-bottom: 15px;">Student Directory</h3>
+                <div id="studentList"></div>
+            </div>
+
+            <!-- Company Registration Tab -->
+            <div id="company" class="tab-content">
+                <h2>Company Registration</h2>
+                <div class="success-message" id="companySuccess">✓ Company registered successfully!</div>
+                
+                <h3 style="color: #667eea; margin-bottom: 15px;">Register New Company</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Company Name</label>
+                        <input type="text" id="companyName" placeholder="Enter company name">
+                    </div>
+                    <div class="form-group">
+                        <label>Industry</label>
+                        <select id="industry">
+                            <option>IT Services</option>
+                            <option>Finance</option>
+                            <option>Manufacturing</option>
+                            <option>Consulting</option>
+                            <option>Telecom</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>HR Contact Email</label>
+                        <input type="email" id="hrEmail" placeholder="hr@company.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="text" id="phone" placeholder="+91-98765-43210">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Package (LPA)</label>
+                        <input type="number" id="package" placeholder="10" min="0" step="0.5">
+                    </div>
+                    <div class="form-group">
+                        <label>Number of Positions</label>
+                        <input type="number" id="positions" placeholder="5" min="1">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Job Description</label>
+                    <textarea id="jobDesc" placeholder="Enter job description..." rows="4"></textarea>
+                </div>
+                <button onclick="addCompany()">➕ Register Company</button>
+
+                <h3 style="color: #667eea; margin-top: 30px; margin-bottom: 15px;">Registered Companies</h3>
+                <div id="companyList"></div>
+            </div>
+
+            <!-- Eligibility Filtering Tab -->
+            <div id="eligibility" class="tab-content">
+                <h2>Eligibility Filtering</h2>
+                
+                <div class="filter-section">
+                    <h3 style="color: #667eea; margin-bottom: 15px;">🔍 Filter Eligible Students</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Minimum CGPA</label>
+                            <input type="number" id="minCGPA" placeholder="3.0" min="0" max="4" step="0.1" value="3.0">
+                        </div>
+                        <div class="form-group">
+                            <label>Branch</label>
+                            <select id="filterBranch">
+                                <option value="">All Branches</option>
+                                <option>Computer Science</option>
+                                <option>Information Technology</option>
+                                <option>Electronics</option>
+                                <option>Mechanical</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button onclick="filterEligible()">🔍 Search Eligible Students</button>
+                </div>
+
+                <h3 style="color: #667eea; margin-top: 20px; margin-bottom: 15px;">Eligible Students List</h3>
+                <div id="eligibleList"></div>
+            </div>
+
+            <!-- Placement Statistics Tab -->
+            <div id="statistics" class="tab-content">
+                <h2>Placement Statistics</h2>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Total Students</h3>
+                        <div class="number" id="totalStudents">0</div>
+                    </div>
+                    <div class="stat-card alt1">
+                        <h3>Registered Companies</h3>
+                        <div class="number" id="totalCompanies">0</div>
+                    </div>
+                    <div class="stat-card alt2">
+                        <h3>Eligible Students</h3>
+                        <div class="number" id="eligibleCount">0</div>
+                    </div>
+                    <div class="stat-card alt3">
+                        <h3>Average Package (LPA)</h3>
+                        <div class="number" id="avgPackage">0</div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h3 style="color: #667eea; margin-bottom: 20px;">📊 Placement Statistics Overview</h3>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <p style="color: #333; font-weight: 600;">Students by Branch</p>
+                        <div id="branchStats"></div>
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <p style="color: #333; font-weight: 600;">Companies by Industry</p>
+                        <div id="industryStats"></div>
+                    </div>
+
+                    <div>
+                        <p style="color: #333; font-weight: 600;">Placement Rate by CGPA Range</p>
+                        <div id="cgpaStats"></div>
+                    </div>
+                </div>
+
+                <button onclick="generateReport()" style="margin-top: 20px;">📄 Generate Full Report</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage
+        let students = JSON.parse(localStorage.getItem('students')) || [];
+        let companies = JSON.parse(localStorage.getItem('companies')) || [];
+
+        // Tab Navigation
+        function showTab(tabName) {
+            const contents = document.querySelectorAll('.tab-content');
+            const buttons = document.querySelectorAll('.tab-btn');
+            
+            contents.forEach(content => content.classList.remove('active'));
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabName === 'statistics') {
+                updateStatistics();
+            }
+        }
+
+        // Add Student
+        function addStudent() {
+            const rollNo = document.getElementById('rollNo').value;
+            const name = document.getElementById('studentName').value;
+            const email = document.getElementById('studentEmail').value;
+            const cgpa = parseFloat(document.getElementById('cgpa').value);
+            const branch = document.getElementById('branch').value;
+            const year = document.getElementById('year').value;
+
+            if (!rollNo || !name || !email || !cgpa) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            const student = { rollNo, name, email, cgpa, branch, year, placed: false };
+            students.push(student);
+            localStorage.setItem('students', JSON.stringify(students));
+
+            // Clear form
+            document.getElementById('rollNo').value = '';
+            document.getElementById('studentName').value = '';
+            document.getElementById('studentEmail').value = '';
+            document.getElementById('cgpa').value = '';
+
+            // Show success message
+            showSuccessMessage('studentSuccess');
+            displayStudents();
+        }
+
+        // Display Students
+        function displayStudents() {
+            const studentList = document.getElementById('studentList');
+            if (students.length === 0) {
+                studentList.innerHTML = '<div class="no-data">No students added yet</div>';
+                return;
+            }
+
+            studentList.innerHTML = students.map((student, index) => `
+                <div class="profile-card">
+                    <h3>${student.name}</h3>
+                    <p><strong>Roll Number:</strong> ${student.rollNo}</p>
+                    <p><strong>Email:</strong> ${student.email}</p>
+                    <p><strong>CGPA:</strong> ${student.cgpa.toFixed(2)}</p>
+                    <p><strong>Branch:</strong> ${student.branch}</p>
+                    <p><strong>Year:</strong> ${student.year}</p>
+                    <span class="badge ${student.placed ? 'placement-done' : 'eligible'}">
+                        ${student.placed ? '✓ Placed' : '⏳ Awaiting Placement'}
+                    </span>
+                    <div class="action-buttons">
+                        <button onclick="removeStudent(${index})" class="btn-secondary">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Remove Student
+        function removeStudent(index) {
+            students.splice(index, 1);
+            localStorage.setItem('students', JSON.stringify(students));
+            displayStudents();
+        }
+
+        // Add Company
+        function addCompany() {
+            const name = document.getElementById('companyName').value;
+            const industry = document.getElementById('industry').value;
+            const hrEmail = document.getElementById('hrEmail').value;
+            const phone = document.getElementById('phone').value;
+            const pkg = parseFloat(document.getElementById('package').value);
+            const positions = parseInt(document.getElementById('positions').value);
+            const jobDesc = document.getElementById('jobDesc').value;
+
+            if (!name || !hrEmail || !pkg || !positions) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            const company = { name, industry, hrEmail, phone, package: pkg, positions, jobDesc, dateAdded: new Date().toLocaleDateString() };
+            companies.push(company);
+            localStorage.setItem('companies', JSON.stringify(companies));
+
+            // Clear form
+            document.getElementById('companyName').value = '';
+            document.getElementById('hrEmail').value = '';
+            document.getElementById('phone').value = '';
+            document.getElementById('package').value = '';
+            document.getElementById('positions').value = '';
+            document.getElementById('jobDesc').value = '';
+
+            showSuccessMessage('companySuccess');
+            displayCompanies();
+        }
+
+        // Display Companies
+        function displayCompanies() {
+            const companyList = document.getElementById('companyList');
+            if (companies.length === 0) {
+                companyList.innerHTML = '<div class="no-data">No companies registered yet</div>';
+                return;
+            }
+
+            companyList.innerHTML = companies.map((company, index) => `
+                <div class="profile-card">
+                    <h3>${company.name}</h3>
+                    <p><strong>Industry:</strong> ${company.industry}</p>
+                    <p><strong>HR Email:</strong> ${company.hrEmail}</p>
+                    <p><strong>Phone:</strong> ${company.phone}</p>
+                    <p><strong>Package:</strong> ₹${company.package} LPA</p>
+                    <p><strong>Positions:</strong> ${company.positions}</p>
+                    <p><strong>Job Description:</strong> ${company.jobDesc}</p>
+                    <p><strong>Registered:</strong> ${company.dateAdded}</p>
+                    <div class="action-buttons">
+                        <button onclick="removeCompany(${index})" class="btn-secondary">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Remove Company
+        function removeCompany(index) {
+            companies.splice(index, 1);
+            localStorage.setItem('companies', JSON.stringify(companies));
+            displayCompanies();
+        }
+
+        // Filter Eligible Students
+        function filterEligible() {
+            const minCGPA = parseFloat(document.getElementById('minCGPA').value) || 3.0;
+            const branch = document.getElementById('filterBranch').value;
+
+            let filtered = students.filter(s => s.cgpa >= minCGPA);
+            if (branch) {
+                filtered = filtered.filter(s => s.branch === branch);
+            }
+
+            const eligibleList = document.getElementById('eligibleList');
+            if (filtered.length === 0) {
+                eligibleList.innerHTML = '<div class="no-data">No eligible students found</div>';
+                return;
+            }
+
+            eligibleList.innerHTML = filtered.map(student => `
+                <div class="profile-card">
+                    <h3>${student.name}</h3>
+                    <p><strong>Roll Number:</strong> ${student.rollNo}</p>
+                    <p><strong>CGPA:</strong> ${student.cgpa.toFixed(2)}</p>
+                    <p><strong>Branch:</strong> ${student.branch}</p>
+                    <span class="badge eligible">✅ Eligible</span>
+                </div>
+            `).join('');
+        }
+
+        // Update Statistics
+        function updateStatistics() {
+            document.getElementById('totalStudents').textContent = students.length;
+            document.getElementById('totalCompanies').textContent = companies.length;
+
+            const eligible = students.filter(s => s.cgpa >= 3.0).length;
+            document.getElementById('eligibleCount').textContent = eligible;
+
+            const avgPkg = companies.length > 0 
+                ? (companies.reduce((sum, c) => sum + c.package, 0) / companies.length).toFixed(2)
+                : '0';
+            document.getElementById('avgPackage').textContent = avgPkg;
+
+            // Branch Statistics
+            const branchStats = {};
+            students.forEach(s => {
+                branchStats[s.branch] = (branchStats[s.branch] || 0) + 1;
+            });
+
+            let branchHTML = '';
+            Object.entries(branchStats).forEach(([branch, count]) => {
+                const percentage = ((count / students.length) * 100).toFixed(0);
+                branchHTML += `
+                    <div style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span>${branch}</span>
+                            <span style="font-weight: bold;">${count} (${percentage}%)</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('branchStats').innerHTML = branchHTML || '<p style="color: #999;">No data available</p>';
+
+            // Industry Statistics
+            const industryStats = {};
+            companies.forEach(c => {
+                industryStats[c.industry] = (industryStats[c.industry] || 0) + 1;
+            });
+
+            let industryHTML = '';
+            Object.entries(industryStats).forEach(([industry, count]) => {
+                const percentage = ((count / companies.length) * 100).toFixed(0);
+                industryHTML += `
+                    <div style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span>${industry}</span>
+                            <span style="font-weight: bold;">${count} (${percentage}%)</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('industryStats').innerHTML = industryHTML || '<p style="color: #999;">No data available</p>';
+
+            // CGPA Statistics
+            const cgpaRanges = {
+                '3.5+': students.filter(s => s.cgpa >= 3.5).length,
+                '3.0-3.4': students.filter(s => s.cgpa >= 3.0 && s.cgpa < 3.5).length,
+                'Below 3.0': students.filter(s => s.cgpa < 3.0).length
+            };
+
+            let cgpaHTML = '';
+            Object.entries(cgpaRanges).forEach(([range, count]) => {
+                const percentage = students.length > 0 ? ((count / students.length) * 100).toFixed(0) : 0;
+                cgpaHTML += `
+                    <div style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span>${range}</span>
+                            <span style="font-weight: bold;">${count} (${percentage}%)</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('cgpaStats').innerHTML = cgpaHTML;
+        }
+
+        // Generate Report
+        function generateReport() {
+            let report = '=== PLACEMENT MANAGEMENT REPORT ===\n\n';
+            report += `Total Students: ${students.length}\n`;
+            report += `Registered Companies: ${companies.length}\n`;
+            report += `Eligible Students (CGPA >= 3.0): ${students.filter(s => s.cgpa >= 3.0).length}\n\n`;
+            
+            if (companies.length > 0) {
+                const avgPkg = (companies.reduce((sum, c) => sum + c.package, 0) / companies.length).toFixed(2);
+                report += `Average Package: ₹${avgPkg} LPA\n\n`;
+            }
+
+            report += '--- STUDENT DETAILS ---\n';
+            students.forEach(s => {
+                report += `\n${s.name} (${s.rollNo})\nEmail: ${s.email}\nCGPA: ${s.cgpa}\nBranch: ${s.branch}\n`;
+            });
+
+            report += '\n\n--- COMPANY DETAILS ---\n';
+            companies.forEach(c => {
+                report += `\n${c.name}\nIndustry: ${c.industry}\nPackage: ₹${c.package} LPA\nPositions: ${c.positions}\n`;
+            });
+
+            alert(report);
+        }
+
+        // Show Success Message
+        function showSuccessMessage(elementId) {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            setTimeout(() => {
+                element.style.display = 'none';
+            }, 3000);
+        }
+
+        // Initialize
+        displayStudents();
+        displayCompanies();
+    </script>
+</body>
+</html>
